@@ -9,25 +9,6 @@ import pymupdf
 from fastembed import TextEmbedding
 from openai import APIStatusError, OpenAI
 
-# --- Configurations ---
-
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-if not GROQ_API_KEY:
-    raise RuntimeError("Please set the GROQ_API_KEY environment variable.")
-
-EMBED_MODEL = "BAAI/bge-small-en-v1.5" 
-CHAT_MODEL = "openai/gpt-oss-120b"
-CHUNK_SIZE = 1024
-CHUNK_OVERLAP = 200
-TOP_K = 5
-MAX_RETRIES = 3
-SESSION_TIL_SECONDS = 3600
-MAX_CHUNKS = 2000
-DEV_MODE = os.environ.get("ENVIRONMENT", "production").lower() == "development"
-
-client = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=GROQ_API_KEY)
-_embedder = TextEmbedding(model_name=EMBED_MODEL)
-
 # ---------------------------------------------------------------------------
 # 1. Extract text from a document (PDF or EPUB)
 # ---------------------------------------------------------------------------
