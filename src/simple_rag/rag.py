@@ -5,6 +5,7 @@ import uuid
 from multiprocessing import resource_tracker
 from unittest import result
 
+import numpy as np
 import pymupdf
 from fastembed import TextEmbedding
 from openai import APIStatusError, OpenAI
@@ -103,3 +104,11 @@ def embed(texts: list[str], on_progress=None) -> list[list[float]]: # type: igno
         return embeddings
 
 
+# ---------------------------------------------------------------------------
+# 4. Retrieve top-k relevant chunks (cosine similarity)
+# ---------------------------------------------------------------------------
+
+
+def cosine_similarity(a, b):
+    a, b = np.array(a), np.array(b)
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
