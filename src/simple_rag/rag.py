@@ -10,6 +10,31 @@ import pymupdf
 from fastembed import TextEmbedding
 from openai import APIStatusError, OpenAI
 
+# --- Configurations ---
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+if not GROQ_API_KEY:
+    raise RuntimeError("Please set the GROQ_API_KEY environment variable.")
+
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"  # local, free — ONNX via fastembed, no torch
+CHAT_MODEL = "openai/gpt-oss-120b"  # Groq, free tier
+CHUNK_SIZE = 1024
+CHUNK_OVERLAP = 200
+TOP_K = 5
+MAX_RETRIES = 3
+SESSION_TTL_SECONDS = 3600  # 1 hour of inactivity before a session is purged
+MAX_CHUNKS = 2000  # caps chunks per document (~2M chars, ~400-500 pages — a book)
+DEV_MODE = os.environ.get("ENVIRONMENT", "production").lower() == "development"
+
+client = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=GROQ_API_KEY)
+_embedder = TextEmbedding(model_name=EMBED_MODEL)
+
+# Session-scoped document store:
+#   session_documents[session_id][doc_id] = { "name", "chunks", "embeddings", "num_chunks" }
+session_documents: dict[str, dict[str, dict]] = {}
+# Tracks the last time each session was active (unix timestamp)
+session_last_seen: dict[str, float] = {}
+
+
 # ---------------------------------------------------------------------------
 # 1. Extract text from a document (PDF or EPUB)
 # ---------------------------------------------------------------------------
