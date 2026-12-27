@@ -133,10 +133,9 @@ def embed(texts: list[str], on_progress=None) -> list[list[float]]: # type: igno
 # 4. Retrieve top-k relevant chunks (cosine similarity)
 # ---------------------------------------------------------------------------
 
-
 def cosine_similarity(a, b):
     a, b = np.array(a), np.array(b)
-    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+    return float(np.dot(a,b)/(np.linalg.norm(a) * np.linalg.norm(b)))
 
 def retrieve(
     query: str,
@@ -148,3 +147,5 @@ def retrieve(
     scores = [cosine_similarity(query_embedding, ce) for ce in chunk_embeddings]
     top_indices = np.argsort(scores)[::-1][:top_k]
     return [chunks[i] for i in top_indices]
+
+
